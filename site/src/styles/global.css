@@ -951,6 +951,120 @@ html {
 	color: var(--muted);
 	white-space: nowrap;
 }
+/* ตัวอ่าน PDF ในหน้าข่าว (components/PdfViewer.astro) */
+.pdfv {
+	margin: 4px 0 0;
+	border: 1px solid var(--border);
+	border-radius: 8px;
+	overflow: hidden;
+	background: #3b4152;
+}
+.pdfv-bar {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	flex-wrap: wrap;
+	padding: 8px 10px;
+	background: #2b303d;
+	color: #e8eaf0;
+	font-size: 15px;
+}
+.pdfv-name {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	margin-right: auto;
+	min-width: 0;
+	font-weight: 600;
+}
+.pdfv-name svg {
+	flex: none;
+	color: #ff9b9b;
+}
+.pdfv-name span {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+.pdfv-pg,
+.pdfv-zoom {
+	color: #c9cdd8;
+	white-space: nowrap;
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+}
+.pdfv-pg[hidden],
+.pdfv-zoom[hidden],
+.pdfv-btn[hidden] {
+	display: none;
+}
+.pdfv-btn {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 6px;
+	height: 36px;
+	min-width: 36px;
+	padding: 0 10px;
+	border-radius: 6px;
+	border: 1px solid rgb(255 255 255 / 0.2);
+	background: rgb(255 255 255 / 0.08);
+	color: #fff;
+	font: inherit;
+	font-size: 15px;
+	cursor: pointer;
+	white-space: nowrap;
+}
+.pdfv-btn:hover {
+	background: rgb(255 255 255 / 0.18);
+	color: #fff;
+	text-decoration: none;
+}
+.pdfv-pages {
+	position: relative; /* ให้ offsetTop ของแต่ละหน้านับจากกรอบนี้ */
+	height: min(80vh, 900px);
+	overflow: auto;
+	padding: 12px;
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	gap: 12px;
+	--pdfv-w: 100%;
+}
+.pdfv:fullscreen .pdfv-pages {
+	height: calc(100vh - 52px);
+}
+.pdfv-page {
+	flex: none;
+	width: var(--pdfv-w);
+	max-width: none;
+	margin-inline: auto;
+	background: #fff;
+	box-shadow: 0 1px 4px rgb(0 0 0 / 0.35);
+}
+.pdfv-page canvas {
+	display: block;
+	width: 100%;
+	height: 100%;
+}
+.pdfv-msg {
+	color: #e8eaf0;
+	margin: auto;
+	text-align: center;
+	padding: 24px;
+}
+@media (max-width: 600px) {
+	.pdfv-pages {
+		height: 70vh;
+		padding: 8px;
+		gap: 8px;
+	}
+	.pdfv-zoom,
+	.pdfv-dl {
+		display: none;
+	}
+}
 .share {
 	display: flex;
 	flex-wrap: wrap;
@@ -1575,6 +1689,7 @@ a.slide:focus-visible {
 	.aside,
 	.site-footer,
 	.alert,
+	.pdfv,
 	.ikat {
 		display: none !important;
 	}
