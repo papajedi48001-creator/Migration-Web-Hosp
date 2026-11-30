@@ -1,10 +1,11 @@
 ---
 // หน้าข่าว /news/<slug หรือ id>/
 import Attachments from '../../components/Attachments.astro';
+import PdfViewer from '../../components/PdfViewer.astro';
 import Share from '../../components/Share.astro';
 import Base from '../../layouts/Base.astro';
 import { CATEGORIES, getNews, newsKey, thaiDate } from '../../lib/directus.js';
-import { mediaUrl, renderBody } from '../../lib/media.js';
+import { fileInfo, mediaUrl, renderBody } from '../../lib/media.js';
 import { card, catHref } from '../../lib/news.js';
 import { href, plain } from '../../lib/site.js';
 
@@ -17,6 +18,8 @@ const n = all.find((x) => x.id === Astro.props.id);
 const cover = n.cover ? await mediaUrl(n.cover, 'content') : null;
 const body = await renderBody(n.body);
 const cat = CATEGORIES[n.category];
+// PDF ที่แนบไว้ แสดงให้อ่านในหน้าเลย (ยังอยู่ในรายการไฟล์แนบด้านล่างด้วย)
+const pdfs = (await Promise.all(n.files.map(fileInfo))).filter((f) => f.url && f.ext === 'PDF');
 const latest = await Promise.all(
 	all
 		.filter((x) => x.id !== n.id)
@@ -49,6 +52,7 @@ const summary = plain(n.summary) || plain(n.body).replace(/\s+/g, ' ').slice(0, 
 				<h1>{n.title}</h1>
 				{cover && <img class="cover" src={cover} alt="" data-pagefind-meta="image[src]" />}
 				<div class="prose" set:html={body} />
+				{pdfs.map((f) => <PdfViewer file={f} />)}
 				<Attachments files={n.files} />
 				<Share url={url} />
 			</article>
