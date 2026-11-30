@@ -1394,10 +1394,10 @@ a.slide:focus-visible {
 	letter-spacing: 0.02em;
 	color: var(--turmeric);
 }
-/* แถบลายมัดหมี่ */
+/* แถบลายปกคอเสื้อ (ข้าวหลามตัด) จากชุดในภาพแบนเนอร์ */
 .ikat {
-	height: 16px;
-	background: url('/ikat.svg') 0 0 / 32px 16px repeat-x;
+	height: 24px;
+	background: url('/ikat.svg') 0 0 / 24px 24px repeat-x;
 	border-top: 3px solid var(--indigo-deep);
 }
 @media (max-width: 860px) {
