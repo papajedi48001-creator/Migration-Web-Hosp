@@ -6,6 +6,7 @@ import '@fontsource/anuphan/700.css';
 import '../styles/global.css';
 import Nav from '../components/Nav.astro';
 import { PREVIEW } from '../lib/directus.js';
+import { mediaUrl } from '../lib/media.js';
 import { getSite, href, plain, safeLink, telHref } from '../lib/site.js';
 
 interface Props {
@@ -24,6 +25,8 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
 const ogImage = image ? new URL(image, Astro.site).href : undefined;
 const announcement = plain(settings.announcement);
 const emergency = settings.emergency_phone || '1669';
+// โลโก้จาก CMS (ข้อมูลโรงพยาบาล › โลโก้โรงพยาบาล) ไม่มีก็ใช้กากบาทเดิม
+const logo = settings.logo ? await mediaUrl(settings.logo, 'logo') : null;
 const phoneHref = telHref(settings.phone);
 const facebook = safeLink(settings.facebook_url);
 const line = safeLink(settings.line_url);
@@ -48,7 +51,7 @@ const footerLinks = nav.filter((n) => n.href && n.href !== href(''));
 		{ogImage && <meta property="og:image" content={ogImage} />}
 		<meta name="twitter:card" content={ogImage ? 'summary_large_image' : 'summary'} />
 		<meta name="theme-color" content="#1E2B63" />
-		<link rel="icon" href={href('favicon.svg')} type="image/svg+xml" />
+		{logo ? <link rel="icon" href={logo} /> : <link rel="icon" href={href('favicon.svg')} type="image/svg+xml" />}
 		<slot name="head" />
 	</head>
 	<body>
@@ -71,8 +74,16 @@ const footerLinks = nav.filter((n) => n.href && n.href !== href(''));
 		<header class="site-header" data-pagefind-ignore>
 			<div class="wrap">
 				<a class="brand" href={href('')}>
-					<span class="brand-mark">
-						<svg width="26" height="26" viewBox="0 0 24 24" fill="#FFFFFF" aria-hidden="true"><path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6z"></path></svg>
+					<span class:list={['brand-mark', { 'has-logo': logo }]}>
+						{
+							logo ? (
+								<img src={logo} alt="" width="48" height="48" />
+							) : (
+								<svg width="26" height="26" viewBox="0 0 24 24" fill="#FFFFFF" aria-hidden="true">
+									<path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6z" />
+								</svg>
+							)
+						}
 					</span>
 					<span class="brand-text">
 						<span class="brand-name">{name}</span>
