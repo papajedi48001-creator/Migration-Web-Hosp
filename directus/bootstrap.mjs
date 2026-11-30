@@ -214,6 +214,7 @@ const collections = [
 		},
 		fields: [
 			{ field: 'hospital_name', type: 'string', meta: { interface: 'input', width: 'full', translations: th('ชื่อโรงพยาบาล') } },
+			imageField('logo', 'โลโก้โรงพยาบาล', 'มุมซ้ายบนของเว็บและไอคอนบนแท็บเบราว์เซอร์ ใช้ PNG พื้นใสหรือ SVG รูปสี่เหลี่ยมจัตุรัส อย่างน้อย 256×256 px เว้นว่างเพื่อใช้กากบาทเดิม'),
 			{ field: 'vision', type: 'text', meta: { interface: 'input-multiline', width: 'full', translations: th('วิสัยทัศน์'), note: 'แสดงใต้ชื่อโรงพยาบาลในหน้าแรก เว้นว่างเมื่อไม่ต้องการแสดง' } },
 			{ field: 'phone', type: 'string', meta: { interface: 'input', width: 'half', translations: th('เบอร์โทร') } },
 			{ field: 'emergency_phone', type: 'string', meta: { interface: 'input', width: 'half', translations: th('เบอร์ฉุกเฉิน') } },
@@ -343,7 +344,7 @@ async function ensureCollections() {
 		console.log('+ site_settings.home_sections (ลำดับเริ่มต้น)');
 	}
 	// ความสัมพันธ์รูปภาพ -> directus_files
-	for (const [col, field] of [['news', 'cover'], ['banners', 'image'], ['site_settings', 'director_photo']]) {
+	for (const [col, field] of [['news', 'cover'], ['banners', 'image'], ['site_settings', 'director_photo'], ['site_settings', 'logo']]) {
 		const rels = await api('GET', `/relations/${col}`);
 		if (!rels.some((r) => r.field === field)) {
 			await api('POST', '/relations', { collection: col, field, related_collection: 'directus_files', schema: { on_delete: 'SET NULL' } });
@@ -465,6 +466,7 @@ async function ensureSettings() {
 			{ key: 'thumb', fit: 'cover', width: 600, height: 400, quality: 80, format: 'webp', withoutEnlargement: true },
 			{ key: 'banner', fit: 'cover', width: 1920, height: 640, quality: 80, format: 'webp', withoutEnlargement: true },
 			{ key: 'content', fit: 'inside', width: 1200, height: 1200, quality: 82, format: 'webp', withoutEnlargement: true },
+			{ key: 'logo', fit: 'inside', width: 256, height: 256, quality: 90, format: 'webp', withoutEnlargement: true },
 		],
 	});
 }
