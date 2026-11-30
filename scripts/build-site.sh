@@ -7,6 +7,8 @@
 #                                        ถ้าออกเน็ตผ่าน proxy: ตั้ง HTTPS_PROXY หรือ INSTALL_DOCKER_ARGS="--network host ..." 
 #   ./scripts/build-site.sh --rollback   # ถอยหน้าเว็บสาธารณะกลับไป release ก่อนหน้า
 #
+# ทุก 5 นาทีดึงโค้ดใหม่จาก GitHub เองด้วย (scripts/auto-update.sh ปิดได้ด้วย AUTO_UPDATE=0 ใน .env)
+#
 # ผลลัพธ์ ($SITE_ROOT ค่าเริ่ม /srv/hospweb)
 #   site/releases/<เวลา>/   site/current -> release ล่าสุด          หน้าเว็บจริง (เฉพาะที่เผยแพร่)
 #   preview/releases/<เวลา>/ preview/current -> release ล่าสุด      :8443/preview/ (รวมฉบับร่าง)
@@ -51,6 +53,15 @@ command -v rsync > /dev/null || { echo "ต้องติดตั้ง rsync 
 # รันทีละรอบ (cron ทุกนาที แต่ build อาจนานกว่านั้น)
 exec 9> "$ROOT/.build.lock"
 flock -n 9 || exit 0
+
+# ---------- โค้ดใหม่จาก GitHub (ทุก 5 นาที ดู scripts/auto-update.sh) ----------
+# ดึงแล้วเริ่มสคริปต์นี้ใหม่ด้วยโค้ดใหม่ (git เขียนไฟล์ใหม่แทนที่ bash ที่รันอยู่จึงยังอ่านไฟล์เดิมได้จนถึง exec)
+if [[ -z $MODE && ${AUTO_UPDATE:-1} == 1 && -z ${HOSPWEB_UPDATED:-} && $((10#$(date +%M) % 5)) -eq 0 ]]; then
+	if ./scripts/auto-update.sh; then
+		exec 9>&-
+		HOSPWEB_UPDATED=1 exec "$0" "$@"
+	fi
+fi
 
 # ---------- เนื้อหาเปลี่ยนหรือยัง ----------
 # นับจำนวนและเวลาแก้ไขล่าสุดของทุกตาราง (จับได้ทั้งเพิ่ม แก้ ลบ เปลี่ยนสถานะ)
