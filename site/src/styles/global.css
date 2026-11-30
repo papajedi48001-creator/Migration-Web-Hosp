@@ -1189,7 +1189,17 @@ html {
 	padding-bottom: 26px;
 }
 .has-banner .hero-in {
-	grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+	grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
+}
+/* คอลัมน์ซ้าย: การ์ดผู้อำนวยการ (รูป + ชื่อบรรทัดเดียว) คู่กับข้อความ จัดกึ่งกลางแนวตั้งของการ์ด */
+.hero-main.has-director {
+	display: grid;
+	grid-template-columns: auto minmax(0, 1fr);
+	gap: 22px;
+	align-items: center;
+}
+.hero-text {
+	min-width: 0;
 }
 .hero-banner {
 	position: relative;
@@ -1344,38 +1354,45 @@ a.slide:focus-visible {
 	background-image: linear-gradient(var(--turmeric), var(--turmeric));
 }
 .director {
-	margin: 18px 0 0;
-	padding-top: 16px;
-	border-top: 1px solid rgb(255 255 255 / 18%);
+	margin: 0;
 	display: flex;
-	align-items: center;
-	gap: 12px;
+	flex-direction: column;
+	gap: 8px;
+	padding: 12px;
+	border-radius: 10px;
+	background: var(--indigo-deep);
+	border: 1px solid rgb(255 255 255 / 14%);
 }
 .director img,
 .director .ph {
-	width: 48px;
-	height: 58px;
+	display: block;
+	width: 100%;
+	min-width: 144px;
+	height: 150px;
 	object-fit: cover;
 	object-position: top;
-	border-radius: 4px;
-	flex-shrink: 0;
-	background: var(--indigo-deep);
+	border-radius: 6px;
+	background: var(--indigo);
 }
 .director figcaption {
 	display: flex;
 	flex-direction: column;
+	align-items: center;
+	text-align: center;
 	line-height: 1.4;
-	min-width: 0;
+	white-space: nowrap;
 }
 .director-name {
 	font-family: var(--font-head);
-	font-size: 16px;
-	font-weight: 700;
+	font-size: 15px;
+	font-weight: 600;
 	color: #fff;
 }
 .director-title {
-	font-size: 14px;
-	color: #b9c1e2;
+	font-size: 13px;
+	font-weight: 600;
+	letter-spacing: 0.02em;
+	color: var(--turmeric);
 }
 /* แถบลายมัดหมี่ */
 .ikat {
@@ -1384,12 +1401,34 @@ a.slide:focus-visible {
 	border-top: 3px solid var(--indigo-deep);
 }
 @media (max-width: 860px) {
-	/* จอแคบ: คอลัมน์เดียว ข้อมูลติดต่อก่อน แบนเนอร์ตามมา */
+	/* จอแคบ: คอลัมน์เดียว การ์ดผู้อำนวยการเป็นแถบแนวนอนด้านบน ข้อมูลติดต่อ แล้วแบนเนอร์ */
 	.has-banner .hero-in {
 		grid-template-columns: minmax(0, 1fr);
 		gap: 20px;
 		padding-top: 22px;
 		padding-bottom: 20px;
+	}
+	.hero-main.has-director {
+		grid-template-columns: minmax(0, 1fr);
+		gap: 16px;
+	}
+	.director {
+		flex-direction: row;
+		align-items: center;
+		gap: 12px;
+		padding: 8px 12px 8px 8px;
+	}
+	.director img,
+	.director .ph {
+		width: 56px;
+		min-width: 0;
+		height: 68px;
+		flex-shrink: 0;
+	}
+	.director figcaption {
+		align-items: flex-start;
+		text-align: left;
+		white-space: normal;
 	}
 }
 @media (max-width: 600px) {
