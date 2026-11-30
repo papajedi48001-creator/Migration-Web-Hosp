@@ -76,8 +76,14 @@ if [[ $MODE == --rollback ]]; then
 	exit 0
 fi
 
-# หน้าเว็บจริง build ซ้ำทุกชั่วโมงด้วย เพื่อให้ข่าวที่ตั้งเวลาประกาศ และแบนเนอร์ที่ตั้งช่วงวันแสดง ขึ้น/ลงตามเวลา
-HOUR=$(TZ=Asia/Bangkok date +%Y%m%d%H)
+# ข่าวที่ตั้งเวลาประกาศ และแบนเนอร์ที่ตั้งช่วงวันแสดง: build หน้าเว็บจริงใหม่เมื่อมีรายการถึงเวลาขึ้น/ลงจริงเท่านั้น
+# (เดิม build ใหม่ทุกต้นชั่วโมง ซึ่งเว็บหลายพันหน้าใช้ ~7 นาทีและทำให้หน้าตัวอย่างต้องรอคิว)
+# ใช้ $NOW ของ Directus: จำนวนข่าวที่ถึงเวลาประกาศแล้ว + รายการแบนเนอร์ที่อยู่ในช่วงแสดงตอนนี้
+schedule() {
+	q '/items/news?aggregate[count]=*&filter[published_at][_lte]=$NOW'
+	q '/items/banners?fields=id&sort=id&limit=-1&filter[_and][0][_or][0][show_from][_null]=true&filter[_and][0][_or][1][show_from][_lte]=$NOW&filter[_and][1][_or][0][show_until][_null]=true&filter[_and][1][_or][1][show_until][_gte]=$NOW'
+}
+SCHED=$(schedule | sha256sum | cut -c1-16) || { log "อ่าน Directus ไม่ได้ ข้ามรอบนี้"; exit 1; }
 
 build() { # build <public|preview> <fingerprint>
 	local target=$1 fp=$2 dir="$ROOT/site"
@@ -125,7 +131,7 @@ build() { # build <public|preview> <fingerprint>
 
 status=0
 build preview "$FP" || status=1 # ฉบับร่างก่อน เพราะเจ้าหน้าที่กำลังรอดูอยู่
-build public "$FP-$HOUR" || status=1
+build public "$FP-$SCHED" || status=1
 
 # ไฟล์ใน cache ที่ไม่มีหน้าไหนใช้มา 30 วันแล้ว ลบทิ้ง (build จดเวลาใช้ล่าสุดไว้ที่ atime)
 find site/.cache/media -type f -atime +30 -delete 2> /dev/null || true
