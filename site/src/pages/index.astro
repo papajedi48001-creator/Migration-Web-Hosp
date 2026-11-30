@@ -71,18 +71,7 @@ const firstPhone = settings.phone ? String(settings.phone).split(/[,/]/)[0].trim
 ---
 
 <Base current={href('')}>
-	<section class:list={['hero', { 'hero-photo': slides.length > 0 }]} aria-labelledby="h-hero" data-slider={slides.length > 1 ? '' : undefined}>
-		{
-			slides.length > 0 && (
-				<div class="hero-bg" aria-hidden="true">
-					{slides.map((s, i) => (
-						<div class:list={['slide', { on: i === 0 }]}>
-							<img src={s.img} alt="" width="1920" height="640" fetchpriority={i === 0 ? 'high' : undefined} loading={i === 0 ? 'eager' : 'lazy'} />
-						</div>
-					))}
-				</div>
-			)
-		}
+	<section class:list={['hero', { 'has-banner': slides.length > 0 }]} aria-labelledby="h-hero" data-slider={slides.length > 1 ? '' : undefined}>
 		<div class="wrap hero-in">
 			<div class="hero-main">
 				<h1 id="h-hero">{name}</h1>
@@ -113,33 +102,42 @@ const firstPhone = settings.phone ? String(settings.phone).split(/[,/]/)[0].trim
 					</a>
 				</div>
 				{
-					slides.length > 0 && (
-						<div class="hero-slides" role="group" aria-label="แบนเนอร์">
-							{slides.length > 1 && (
-								<div class="dots">
-									{slides.map((s, i) => (
-										<button type="button" aria-label={`แบนเนอร์ที่ ${i + 1}: ${s.title}`} aria-current={i === 0 ? 'true' : 'false'} />
-									))}
-								</div>
-							)}
-							{slides.map((s, i) => (
-								<p class:list={['slide-cap', { on: i === 0 }]} hidden={i !== 0}>
-									{s.link ? <a href={s.link}>{s.title}</a> : <span>{s.title}</span>}
-								</p>
-							))}
-						</div>
+					(settings.director_name || directorPhoto) && (
+						<figure class="director">
+							{directorPhoto ? <img src={directorPhoto} alt={settings.director_name ?? ''} width="48" height="58" /> : <div class="ph" aria-hidden="true" />}
+							<figcaption>
+								{settings.director_name && <span class="director-name">{settings.director_name}</span>}
+								<span class="director-title">{settings.director_title || `ผู้อำนวยการ${name}`}</span>
+							</figcaption>
+						</figure>
 					)
 				}
 			</div>
 			{
-				(settings.director_name || directorPhoto) && (
-					<figure class="director">
-						{directorPhoto ? <img src={directorPhoto} alt={settings.director_name ?? ''} width="96" height="116" /> : <div class="ph" aria-hidden="true" />}
-						<figcaption>
-							{settings.director_name && <span class="director-name">{settings.director_name}</span>}
-							<span class="director-title">{settings.director_title || `ผู้อำนวยการ${name}`}</span>
-						</figcaption>
-					</figure>
+				slides.length > 0 && (
+					<div class="hero-side" role="group" aria-label="แบนเนอร์">
+						<div class="hero-banner">
+							{slides.map((s, i) => {
+								const img = <img src={s.img} alt={s.title ?? ''} width="1920" height="640" fetchpriority={i === 0 ? 'high' : undefined} loading={i === 0 ? 'eager' : 'lazy'} />;
+								return s.link ? (
+									<a class:list={['slide', { on: i === 0 }]} href={s.link} aria-hidden={i === 0 ? undefined : 'true'} tabindex={i === 0 ? undefined : '-1'}>
+										{img}
+									</a>
+								) : (
+									<div class:list={['slide', { on: i === 0 }]} aria-hidden={i === 0 ? undefined : 'true'}>
+										{img}
+									</div>
+								);
+							})}
+						</div>
+						{slides.length > 1 && (
+							<div class="dots">
+								{slides.map((s, i) => (
+									<button type="button" aria-label={`แบนเนอร์ที่ ${i + 1}: ${s.title}`} aria-current={i === 0 ? 'true' : 'false'} />
+								))}
+							</div>
+						)}
+					</div>
 				)
 			}
 		</div>
@@ -308,19 +306,24 @@ const firstPhone = settings.phone ? String(settings.phone).split(/[,/]/)[0].trim
 </Base>
 
 <script>
-	// แบนเนอร์ (เป็นภาพพื้นหลังส่วนหัว) เปลี่ยนเองทุก 7 วินาที แบบเฟดพร้อมซูมช้า
+	// แบนเนอร์ (คอลัมน์ขวาของส่วนหัว) เปลี่ยนเองทุก 7 วินาที แบบเฟดพร้อมซูมช้า
 	// หยุดเมื่อเอาเมาส์วางหรือโฟกัสในส่วนหัว และไม่เปลี่ยนเองเลยถ้าผู้ใช้ตั้งค่าลดการเคลื่อนไหว
 	const slider = document.querySelector<HTMLElement>('[data-slider]');
-	const slides = slider ? [...slider.querySelectorAll<HTMLElement>('.hero-bg .slide')] : [];
-	const caps = slider ? [...slider.querySelectorAll<HTMLElement>('.slide-cap')] : [];
+	const slides = slider ? [...slider.querySelectorAll<HTMLElement>('.hero-banner .slide')] : [];
 	const dots = slider ? [...slider.querySelectorAll<HTMLButtonElement>('.dots button')] : [];
 	if (slider && slides.length > 1) {
 		let cur = 0;
 		let timer: number | undefined;
 		const show = (i: number) => {
 			cur = (i + slides.length) % slides.length;
-			slides.forEach((s, j) => s.classList.toggle('on', j === cur));
-			caps.forEach((c, j) => (c.hidden = j !== cur));
+			slides.forEach((s, j) => {
+				const on = j === cur;
+				s.classList.toggle('on', on);
+				// แบนเนอร์ที่ไม่ได้แสดงอยู่ ไม่ให้โปรแกรมอ่านหน้าจอและปุ่ม Tab เข้าถึง
+				if (on) s.removeAttribute('aria-hidden');
+				else s.setAttribute('aria-hidden', 'true');
+				if (s instanceof HTMLAnchorElement) s.tabIndex = on ? 0 : -1;
+			});
 			dots.forEach((d, j) => d.setAttribute('aria-current', String(j === cur)));
 		};
 		const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
